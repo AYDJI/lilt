@@ -44,13 +44,5 @@ struct LiltApp: App {
                 .keyboardShortcut("r", modifiers: [.command])
             }
         }
-
-        MenuBarExtra(isInserted: $model.settings.showMenuBarIcon) {
-            MenuBarMenuView()
-                .environmentObject(model)
-        } label: {
-            Label("Lilt", systemImage: model.settings.overlayEnabled ? "music.note.list" : "music.note")
-        }
-        .menuBarExtraStyle(.window)
     }
 }

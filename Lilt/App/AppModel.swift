@@ -41,7 +41,6 @@ final class AppModel: ObservableObject {
         applyAppearance()
         syncLaunchAtLoginState()
         startDisplayTimer()
-        // Start monitor; overlay windows are created lazily when needed.
         monitor.start()
     }
 

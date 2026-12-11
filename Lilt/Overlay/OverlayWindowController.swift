@@ -18,7 +18,6 @@ final class OverlayWindowController: NSObject {
     func install(model: AppModel) {
         self.model = model
         observeScreens()
-        rebuildWindows()
     }
 
     deinit {
