@@ -1,0 +1,78 @@
+name: Lilt
+options:
+  bundleIdPrefix: app.lilt
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+  xcodeVersion: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: NO
+    SWIFT_STRICT_CONCURRENCY: minimal
+    CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    DEAD_CODE_STRIPPING: YES
+targets:
+  Lilt:
+    type: application
+    platform: macOS
+    sources:
+      - path: Lilt
+        excludes:
+          - Resources/Info.plist
+          - Resources/Lilt.entitlements
+    settings:
+      base:
+        PRODUCT_NAME: Lilt
+        PRODUCT_BUNDLE_IDENTIFIER: app.lilt.Lilt
+        INFOPLIST_FILE: Lilt/Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: NO
+        COMBINE_HIDPI_IMAGES: YES
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/../Frameworks"
+        OTHER_LDFLAGS:
+          - "-framework"
+          - "Carbon"
+        SWIFT_EMIT_LOC_STRINGS: YES
+    dependencies:
+      - sdk: Carbon.framework
+      - sdk: ServiceManagement.framework
+  LiltTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: LiltTests
+    dependencies:
+      - target: Lilt
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.lilt.LiltTests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+schemes:
+  Lilt:
+    build:
+      targets:
+        Lilt: all
+        LiltTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - LiltTests
+    archive:
+      config: Release
