@@ -320,21 +320,20 @@ struct ContentView: View {
 
                 VStack {
                     Spacer()
-                    TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !model.isPlaying && !model.isPreviewingDemo)) { _ in
-                        LyricsStageView(
-                            track: model.activeTrack ?? (model.isPreviewingDemo ? DemoContent.track : nil),
-                            timeline: model.activeTimeline.isEmpty && model.isPreviewingDemo ? DemoContent.timeline : model.activeTimeline,
-                            lyricsState: model.activeLyricsState,
-                            position: model.displayPosition,
-                            isPlaying: model.isPlaying,
-                            settings: model.settings,
-                            artworkPalette: model.artworkPalette,
-                            showsTrackInfo: true,
-                            compact: false
-                        )
-                        .padding(.horizontal, 30)
-                        .padding(.vertical, 28)
-                    }
+                    let _ = model.displayTick
+                    LyricsStageView(
+                        track: model.activeTrack ?? (model.isPreviewingDemo ? DemoContent.track : nil),
+                        timeline: model.activeTimeline.isEmpty && model.isPreviewingDemo ? DemoContent.timeline : model.activeTimeline,
+                        lyricsState: model.activeLyricsState,
+                        position: model.displayPosition,
+                        isPlaying: model.isPlaying,
+                        settings: model.settings,
+                        artworkPalette: model.artworkPalette,
+                        showsTrackInfo: true,
+                        compact: false
+                    )
+                    .padding(.horizontal, 30)
+                    .padding(.vertical, 28)
                     Spacer()
                 }
             }

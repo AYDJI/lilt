@@ -15,11 +15,13 @@ final class AppModel: ObservableObject {
     @Published private(set) var artworkPalette: ArtworkPalette = .neutral
     @Published private(set) var statusMessage: String = "Play a song in Apple Music or Spotify."
     @Published var isPreviewingDemo = false
+    @Published private(set) var displayTick: Int = 0
 
     private let monitor = NowPlayingMonitor()
     private var lyricsTask: Task<Void, Never>?
     private var currentTrackID: String?
     private var didStart = false
+    private var displayTimer: Timer?
 
     let overlayController = OverlayWindowController()
 
@@ -38,8 +40,20 @@ final class AppModel: ObservableObject {
         overlayController.install(model: self)
         applyAppearance()
         syncLaunchAtLoginState()
+        startDisplayTimer()
         // Start monitor; overlay windows are created lazily when needed.
         monitor.start()
+    }
+
+    private func startDisplayTimer() {
+        displayTimer?.invalidate()
+        displayTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 12.0, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                guard self.isPlaying || self.isPreviewingDemo else { return }
+                self.displayTick &+= 1
+            }
+        }
     }
 
     // MARK: - Derived state

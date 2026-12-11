@@ -4,40 +4,33 @@ struct OverlayRootView: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !model.isPlaying && !model.isPreviewingDemo)) { context in
-            let position = model.displayPosition
-            let track = model.activeTrack
-            let timeline = model.activeTimeline
-            let state = model.activeLyricsState
-
-            ZStack {
-                // Keep the view's hit-test area stable and transparent.
-                Color.clear
-
-                LyricsStageView(
-                    track: track,
-                    timeline: timeline,
-                    lyricsState: state,
-                    position: position,
-                    isPlaying: model.isPlaying,
-                    settings: model.settings,
-                    artworkPalette: model.artworkPalette,
-                    showsTrackInfo: shouldShowTrackInfo,
-                    compact: false
-                )
-                .padding(.horizontal, 18)
-                .padding(.vertical, 14)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-                .overlay(alignment: .topLeading) {
-                    if model.settings.clickThrough == false {
-                        dragHint
-                            .padding(12)
-                    }
+        let _ = model.displayTick
+        let position = model.displayPosition
+        ZStack {
+            Color.clear
+            LyricsStageView(
+                track: model.activeTrack,
+                timeline: model.activeTimeline,
+                lyricsState: model.activeLyricsState,
+                position: position,
+                isPlaying: model.isPlaying,
+                settings: model.settings,
+                artworkPalette: model.artworkPalette,
+                showsTrackInfo: shouldShowTrackInfo,
+                compact: false
+            )
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            .overlay(alignment: .topLeading) {
+                if model.settings.clickThrough == false {
+                    dragHint
+                        .padding(12)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.clear)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.clear)
     }
 
     private var shouldShowTrackInfo: Bool {
@@ -47,7 +40,6 @@ struct OverlayRootView: View {
         case .never:
             return false
         case .auto:
-            // Show when there is no active lyric line or lyrics are missing.
             let position = model.displayPosition
             let hasActive = model.activeTimeline.activeLine(at: position) != nil
             if model.activeTimeline.isInstrumental { return true }
