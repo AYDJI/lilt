@@ -231,11 +231,13 @@ final class OverlayWindowController: NSObject {
         guard let model else { return }
         guard let screen = managed.panel.screen ?? screen(for: managed) else { return }
         let newFrame = frame(for: screen, settings: model.settings)
-        if abs(managed.panel.frame.width - newFrame.width) > 2 || abs(managed.panel.frame.height - newFrame.height) > 2 {
-            isApplyingFrame = true
-            managed.panel.setFrame(newFrame, display: true)
-            isApplyingFrame = false
-        }
+        let current = managed.panel.frame
+        let sizeChanged = abs(current.width - newFrame.width) > 2 || abs(current.height - newFrame.height) > 2
+        let positionChanged = abs(current.midX - newFrame.midX) > 2 || abs(current.midY - newFrame.midY) > 2
+        guard sizeChanged || positionChanged else { return }
+        isApplyingFrame = true
+        managed.panel.setFrame(newFrame, display: true)
+        isApplyingFrame = false
     }
 
     private func screen(for managed: ManagedWindow) -> NSScreen? {

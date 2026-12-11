@@ -36,9 +36,9 @@ final class AppModel: ObservableObject {
         guard !didStart else { return }
         didStart = true
         overlayController.install(model: self)
-        monitor.start()
         applyAppearance()
-        refreshLaunchAtLoginState()
+        syncLaunchAtLoginState()
+        monitor.start()
         overlayController.update()
     }
 
@@ -289,19 +289,24 @@ final class AppModel: ObservableObject {
         if oldValue.appAppearance != settings.appAppearance {
             applyAppearance()
         }
-        if oldValue.presentation != settings.presentation
+
+        let structural = oldValue.presentation != settings.presentation
             || oldValue.displaySelection != settings.displaySelection
-            || oldValue.overlayEnabled != settings.overlayEnabled
-            || oldValue.clickThrough != settings.clickThrough
+        let frameAffecting = oldValue.overlayWidth != settings.overlayWidth
+            || oldValue.fontSize != settings.fontSize
             || oldValue.positionX != settings.positionX
             || oldValue.positionY != settings.positionY
-            || oldValue.overlayWidth != settings.overlayWidth
-            || oldValue.fontSize != settings.fontSize {
+        let behavior = oldValue.overlayEnabled != settings.overlayEnabled
+            || oldValue.clickThrough != settings.clickThrough
+            || oldValue.hideWhenPaused != settings.hideWhenPaused
+            || oldValue.hideWhenNoLyrics != settings.hideWhenNoLyrics
+
+        if structural {
             overlayController.update()
-        } else {
-            // Visual-only changes can be handled by SwiftUI bindings.
+        } else if frameAffecting || behavior {
             overlayController.updateVisuals()
         }
+        // Pure visual/style changes are picked up by SwiftUI bindings.
     }
 
     private func applyAppearance() {
@@ -315,10 +320,9 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func refreshLaunchAtLoginState() {
-        let actual = LaunchAtLoginManager.isEnabled()
-        if settings.launchAtLogin != actual {
-            settings.launchAtLogin = actual
-        }
+    private func syncLaunchAtLoginState() {
+        // Read-only sync; avoid writing settings during startup to prevent
+        // didSet side effects and SwiftUI update loops.
+        _ = LaunchAtLoginManager.isEnabled()
     }
 }
