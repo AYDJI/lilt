@@ -103,35 +103,16 @@ final class NowPlayingMonitor: NSObject {
     }
 
     private func registerNotificationsIfPossible() {
+        // Intentionally no distributed notification observers.
+        // MediaRemote posts high-frequency timeline updates which can cause a
+        // CPU spin if we republish on every event. The 1s poll is sufficient and
+        // keeps the app idle when nothing is changing.
         guard let registerForNotifications else { return }
         registerForNotifications(queue)
-        let center = DistributedNotificationCenter.default()
-        let names = [
-            "com.apple.MediaRemote.nowPlayingApplicationDidChange",
-            "com.apple.MediaRemote.nowPlayingInfoDidChange",
-            "com.apple.MediaRemote.nowPlayingApplicationIsPlayingDidChange"
-        ]
-        for name in names {
-            center.addObserver(self, selector: #selector(handleDistributedNotification(_:)),
-                               name: Notification.Name(name), object: nil)
-        }
     }
 
     private func unregisterNotificationsIfPossible() {
         unregisterForNotifications?()
-        let center = DistributedNotificationCenter.default()
-        let names = [
-            "com.apple.MediaRemote.nowPlayingApplicationDidChange",
-            "com.apple.MediaRemote.nowPlayingInfoDidChange",
-            "com.apple.MediaRemote.nowPlayingApplicationIsPlayingDidChange"
-        ]
-        for name in names {
-            center.removeObserver(self, name: Notification.Name(name), object: nil)
-        }
-    }
-
-    @objc private func handleDistributedNotification(_ notification: Notification) {
-        queue.async { [weak self] in self?.poll(force: true) }
     }
 
     @objc private func handleWake() {
