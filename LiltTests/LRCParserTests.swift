@@ -1,5 +1,5 @@
 import XCTest
-@testable import Lilt
+// Standalone logic tests (no app host needed).
 
 final class LRCParserTests: XCTestCase {
     func testParsesSyncedLyrics() {

@@ -27,8 +27,8 @@ struct LyricLine: Identifiable, Equatable {
         return ((time - start) / (singEnd - start)).clamped(to: 0...1)
     }
 
-    func appearanceProgress(at time: TimeInterval, style: PresetStyle) -> Double {
-        let duration = max(0.12, style.lineTransitionDuration)
+    func appearanceProgress(at time: TimeInterval, lineTransitionDuration: Double = 0.38) -> Double {
+        let duration = max(0.12, lineTransitionDuration)
         return ((time - start) / duration).clamped(to: 0...1)
     }
 }

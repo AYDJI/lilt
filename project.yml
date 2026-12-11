@@ -54,8 +54,9 @@ targets:
     platform: macOS
     sources:
       - path: LiltTests
-    dependencies:
-      - target: Lilt
+      - path: Lilt/Domain/LRCParser.swift
+      - path: Lilt/Domain/Lyrics.swift
+      - path: Lilt/Domain/RGBA.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.lilt.LiltTests

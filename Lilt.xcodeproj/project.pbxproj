@@ -18,13 +18,16 @@
 		62722B03D2000ACF4D2FD058 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C718AB2187719614D5E83F /* ContentView.swift */; };
 		6BC9B945CA3F0206549D6B01 /* Log.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABB57A59EA9D867BEFB82560 /* Log.swift */; };
 		7CE5F13D0A3DA617E6F243D0 /* LaunchAtLoginManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F2D7F878538F4BB7000A0A /* LaunchAtLoginManager.swift */; };
+		819819C41F1C97DB511D327F /* RGBA.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1243AEEB85F89389099079 /* RGBA.swift */; };
 		86166EAB56B33E73EC01D877 /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F5B843E4F9BDE2E9BA78D52 /* Typography.swift */; };
 		8859B7D85D8E11A1D4B43E1F /* LyricsCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DA7CF77AE8447F52F84FEFB /* LyricsCache.swift */; };
 		9868799C0499B4CB818E14E2 /* LRCParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = E49BBBCB70CF4AB55DA03F59 /* LRCParser.swift */; };
+		993B2A8EE48079F411B533EC /* Lyrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA4DF89D88C15446368F5ACD /* Lyrics.swift */; };
 		A0394111D08053CC571210CB /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D66A186849A492D884CEB73 /* AppSettings.swift */; };
 		AC10F73538BA711442F1DC99 /* FlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = E42CA2AF55F3F0FBE70F803D /* FlowLayout.swift */; };
 		BED738DCD15816EB382C7337 /* LRCParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5F7DDB5E8CDC3B881197FCB /* LRCParserTests.swift */; };
 		C791DF55CEB3A4301E1B82A8 /* LyricsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDCED334E866EA8EB13637F3 /* LyricsProvider.swift */; };
+		C87A6F52D4F3D0A21216DE28 /* LRCParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = E49BBBCB70CF4AB55DA03F59 /* LRCParser.swift */; };
 		C8F3A0F1FA5015243E222DFB /* ServiceManagement.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4E5CAA115F5B2062FA1FABD4 /* ServiceManagement.framework */; };
 		D290FAA5445AEA7780E868AE /* LiltApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED490A7F9FCC7ABA90042E03 /* LiltApp.swift */; };
 		E0326F9F90F860BBC90E2CA7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 236DDE98808330EEBAB91923 /* Assets.xcassets */; };
@@ -38,16 +41,6 @@
 		FE88A6CC2BEE2DA34B3C6D4C /* DemoContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F7F0D517C71B3ABED060CEB /* DemoContent.swift */; };
 		FF3C8921550F5B50C54BC04C /* NowPlaying.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4486B43B301861FD341F0DC5 /* NowPlaying.swift */; };
 /* End PBXBuildFile section */
-
-/* Begin PBXContainerItemProxy section */
-		59FBBB737F6759CF0E09E9DD /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 33474C1EC9D450133A7D2279 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 28749F18A954A3137BFD277D;
-			remoteInfo = Lilt;
-		};
-/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		0F5B843E4F9BDE2E9BA78D52 /* Typography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Typography.swift; sourceTree = "<group>"; };
@@ -262,7 +255,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				941F7384021F1D873599501F /* PBXTargetDependency */,
 			);
 			name = LiltTests;
 			packageProductDependencies = (
@@ -359,19 +351,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C87A6F52D4F3D0A21216DE28 /* LRCParser.swift in Sources */,
 				BED738DCD15816EB382C7337 /* LRCParserTests.swift in Sources */,
+				993B2A8EE48079F411B533EC /* Lyrics.swift in Sources */,
+				819819C41F1C97DB511D327F /* RGBA.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		941F7384021F1D873599501F /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 28749F18A954A3137BFD277D /* Lilt */;
-			targetProxy = 59FBBB737F6759CF0E09E9DD /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		1DE6089EF3E53A9E63F50625 /* Debug */ = {
@@ -388,7 +375,6 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.lilt.LiltTests;
 				SDKROOT = macosx;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lilt.app/Contents/MacOS/Lilt";
 			};
 			name = Debug;
 		};
@@ -593,7 +579,6 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.lilt.LiltTests;
 				SDKROOT = macosx;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lilt.app/Contents/MacOS/Lilt";
 			};
 			name = Release;
 		};

@@ -251,7 +251,7 @@ struct LyricsStageView: View {
     private func activeLineView(line: LyricLine) -> some View {
         let words = line.words.isEmpty ? fallbackWords(for: line) : line.words
         let lineAge = max(0, position - line.start)
-        let lineReveal = line.appearanceProgress(at: position, style: style)
+        let lineReveal = line.appearanceProgress(at: position, lineTransitionDuration: style.lineTransitionDuration)
 
         Group {
             if style.highlighter {
