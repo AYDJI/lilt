@@ -29,8 +29,20 @@ final class OverlayWindowController: NSObject {
     }
 
     func update() {
+        guard let model else { return }
+        // Avoid creating overlay windows until there's something real to show.
+        guard model.settings.overlayEnabled, model.activeTrack != nil else {
+            hideAllWindows()
+            return
+        }
         rebuildWindows()
         updateVisuals()
+    }
+
+    private func hideAllWindows() {
+        for managed in windows {
+            managed.panel.orderOut(nil)
+        }
     }
 
     func updateVisuals() {

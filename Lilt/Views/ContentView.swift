@@ -57,7 +57,9 @@ struct ContentView: View {
             }
         }
         .onAppear {
-            model.start()
+            Task { @MainActor in
+                model.start()
+            }
         }
     }
 

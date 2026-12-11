@@ -38,8 +38,8 @@ final class AppModel: ObservableObject {
         overlayController.install(model: self)
         applyAppearance()
         syncLaunchAtLoginState()
+        // Start monitor; overlay windows are created lazily when needed.
         monitor.start()
-        overlayController.update()
     }
 
     // MARK: - Derived state
