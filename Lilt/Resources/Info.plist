@@ -32,8 +32,6 @@
 	<string>Lilt can ask Apple Music or Spotify for the current song and playback position. This is only used as a fallback when macOS does not expose Now Playing information. Nothing is sent anywhere.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 Lilt contributors. Released under the MIT License.</string>
-	<key>NSPrincipalClass</key>
-	<string>NSApplication</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSSupportsAutomaticGraphicsSwitching</key>
