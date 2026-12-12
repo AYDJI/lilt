@@ -103,6 +103,9 @@ final class OverlayWindowController: NSObject {
             let hosting = NSHostingView(rootView: AnyView(OverlayRootView(model: model)))
             hosting.frame = panel.contentView?.bounds ?? .zero
             hosting.autoresizingMask = [.width, .height]
+            // We own the panel frame. Letting SwiftUI animate window sizing
+            // can re-enter AppKit's display cycle and crash.
+            hosting.sizingOptions = []
             panel.contentView = hosting
 
             NotificationCenter.default.addObserver(
