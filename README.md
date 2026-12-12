@@ -130,7 +130,7 @@ xcodegen generate
 4. Lyrics appear on your desktop.
 5. Turn **click-through** off to drag the overlay; turn it on when placed.
 6. Customize preset, colors, font, size, and timing from the main window.
-7. Closing the settings window hides it; Lilt keeps running on the desktop. Reopen it from the Dock, or use **Lilt → Quit Lilt** (⌘Q) to stop the lyrics.
+7. Closing the settings window leaves Lilt running on the desktop. Reopen it from the Dock, or use **Lilt → Quit Lilt** (⌘Q) to stop the lyrics.
 
 ### Tips
 - **No lyrics?** Not every track is in LRCLIB yet. Lilt shows a calm “no lyrics” state and keeps trying the next track.

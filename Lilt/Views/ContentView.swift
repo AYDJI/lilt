@@ -56,7 +56,6 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .background(WindowAccessor())
         .onAppear {
             Task { @MainActor in
                 model.start()
@@ -788,32 +787,5 @@ private struct LiveStageView: View {
         )
         .padding(.horizontal, 30)
         .padding(.vertical, 28)
-    }
-}
-
-
-/// Hands SwiftUI's settings window to the close guard so closing it hides the
-/// window instead of ending the desktop lyrics session.
-private struct WindowAccessor: NSViewRepresentable {
-    final class Probe: NSView {
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            install()
-        }
-
-        func install() {
-            guard let window else { return }
-            DispatchQueue.main.async {
-                SettingsWindowGuard.shared.install(on: window)
-            }
-        }
-    }
-
-    func makeNSView(context: Context) -> NSView {
-        Probe()
-    }
-
-    func updateNSView(_ nsView: NSView, context: Context) {
-        (nsView as? Probe)?.install()
     }
 }
