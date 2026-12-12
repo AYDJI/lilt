@@ -24,3 +24,6 @@ dist/
 
 # Local notes
 .env
+
+# Profiling
+*.profraw

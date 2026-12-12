@@ -42,7 +42,7 @@ Lilt ships with 11 animation styles, all rendered live:
 | Monolith | Big type lands in blocks |
 | Pulse | Capsule highlights with a small meter |
 | Highlighter | A moving marker over warm, printed type |
-| Poster | Stacked words, huge lavender serif, grainy dark pool and sketched marks |
+| Poster | Stacked words, huge lavender serif, and occasional sketched marks |
 
 Every preset is customizable (speed, glow, motion, font, colors, spacing, casing, line count). Poster also ships with the bundled **Playfair Display Italic** display serif (SIL Open Font License), so the style looks the same on every Mac without installing a font.
 
@@ -96,7 +96,7 @@ _Screenshots: run the app locally and capture the main window / desktop overlay 
 ### Option A — Xcode (recommended)
 
 ```bash
-git clone https://github.com/<your-username>/lilt.git
+git clone https://github.com/AYDJI/lilt.git
 cd lilt
 open Lilt.xcodeproj
 ```
@@ -106,7 +106,7 @@ Then select the **Lilt** scheme and press **Run**.
 ### Option B — Command line
 
 ```bash
-git clone https://github.com/<your-username>/lilt.git
+git clone https://github.com/AYDJI/lilt.git
 cd lilt
 xcodebuild -project Lilt.xcodeproj -scheme Lilt -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
 ```

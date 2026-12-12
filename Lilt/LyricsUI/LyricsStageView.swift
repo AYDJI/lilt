@@ -27,9 +27,7 @@ struct LyricsStageView: View {
             }
 
             ZStack {
-                if style.stackedWords {
-                    posterScrim
-                } else {
+                if !style.stackedWords {
                     stageBackground
                 }
 
@@ -116,32 +114,6 @@ struct LyricsStageView: View {
     }
 
     // MARK: - Stage
-
-    /// A soft near-black pool under the Poster stack, so lavender type keeps
-    /// the grainy, low-light look of the reference even over a bright desktop.
-    @ViewBuilder
-    private var posterScrim: some View {
-        if settings.backgroundStyle == .none {
-            Color.clear
-        } else {
-            // The dark pool is part of the Poster look, not a general backdrop,
-            // so it keeps a floor even when the background slider is at zero.
-            let strength = max(settings.backgroundOpacity, 0.85)
-            RadialGradient(
-                colors: [
-                    Color(hex: 0x08060D).opacity(0.92 * strength),
-                    Color(hex: 0x08060D).opacity(0.78 * strength),
-                    Color(hex: 0x08060D).opacity(0.32 * strength),
-                    .clear
-                ],
-                center: .center,
-                startRadius: 40,
-                endRadius: 640
-            )
-            .blur(radius: 14)
-            .allowsHitTesting(false)
-        }
-    }
 
     @ViewBuilder
     private var stageBackground: some View {
@@ -497,7 +469,6 @@ struct LyricsStageView: View {
         let activeSize = min(max(84, settings.clampedFontSize * 2.9), 220)
 
         return ZStack {
-            posterAtmosphere(activeSize: activeSize)
             posterDoodles(active: active, activeSize: activeSize, lineID: lineID)
 
             VStack(spacing: activeSize * -0.052) {
@@ -572,38 +543,6 @@ struct LyricsStageView: View {
         }
         .transition(.scale(scale: 0.72).combined(with: .opacity))
         .animation(.easeOut(duration: 0.3), value: active)
-        .allowsHitTesting(false)
-    }
-
-    private func posterAtmosphere(activeSize: CGFloat) -> some View {
-        ZStack {
-            RadialGradient(
-                colors: [
-                    Color.black.opacity(0.58),
-                    Color.black.opacity(0.30),
-                    .clear
-                ],
-                center: .center,
-                startRadius: activeSize * 0.2,
-                endRadius: activeSize * 2.4
-            )
-
-            RadialGradient(
-                colors: [
-                    theme.glow.opacity(0.30 * settings.glowIntensity * settings.backgroundOpacity),
-                    theme.highlight.opacity(0.10 * settings.backgroundOpacity),
-                    .clear
-                ],
-                center: .center,
-                startRadius: activeSize * 0.1,
-                endRadius: activeSize * 3.1
-            )
-
-            PosterGrain(opacity: 0.18)
-                .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
-                .padding(-activeSize * 0.5)
-        }
-        .frame(width: activeSize * 6, height: activeSize * 2.9)
         .allowsHitTesting(false)
     }
 
@@ -964,51 +903,5 @@ private struct PosterWordView: View {
             startPoint: .top,
             endPoint: .bottom
         )
-    }
-}
-
-/// A cached, tiled paper-grain texture used by the Poster preset.
-private struct PosterGrain: View {
-    var opacity: Double
-
-    var body: some View {
-        Image(nsImage: Self.texture)
-            .resizable(resizingMode: .tile)
-            .opacity(opacity)
-            .blendMode(.softLight)
-            .allowsHitTesting(false)
-    }
-
-    private static let texture: NSImage = {
-        let pointSize = CGSize(width: 160, height: 160)
-        let image = NSImage(size: pointSize)
-        image.lockFocus()
-        defer { image.unlockFocus() }
-
-        NSColor.clear.setFill()
-        NSRect(origin: .zero, size: pointSize).fill()
-        var generator = PosterNoise(seed: 0x51A7E)
-        for _ in 0..<3_600 {
-            let x = CGFloat(generator.nextUnit()) * pointSize.width
-            let y = CGFloat(generator.nextUnit()) * pointSize.height
-            let bright = generator.nextUnit() > 0.48
-            let alpha = 0.05 + CGFloat(generator.nextUnit()) * 0.16
-            NSColor(white: bright ? 1 : 0, alpha: alpha).setFill()
-            NSRect(x: x, y: y, width: 1.2, height: 1.2).fill()
-        }
-        return image
-    }()
-}
-
-private struct PosterNoise {
-    private var state: UInt64
-
-    init(seed: UInt64) {
-        state = seed
-    }
-
-    mutating func nextUnit() -> Double {
-        state = state &* 6364136223846793005 &+ 1442695040888963407
-        return Double((state >> 33) & 0xFFFF) / Double(0xFFFF)
     }
 }
