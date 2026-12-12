@@ -28,6 +28,18 @@ struct LyricTheme: Identifiable, Equatable {
         tint: RGBA(hex: 0x17100B)
     )
 
+    static let lilac = LyricTheme(
+        id: "lilac",
+        name: "Lilac",
+        tagline: "Lavender ink in low light.",
+        appearance: .dark,
+        text: RGBA(hex: 0xF1EAFB),
+        highlight: RGBA(hex: 0xB79CEC),
+        secondary: RGBA(hex: 0xB7ACCA),
+        glow: RGBA(hex: 0x9B7BE0),
+        tint: RGBA(hex: 0x120E18)
+    )
+
     static let porcelain = LyricTheme(
         id: "porcelain",
         name: "Porcelain",
@@ -88,7 +100,7 @@ struct LyricTheme: Identifiable, Equatable {
         tint: RGBA(hex: 0x080807)
     )
 
-    static let all: [LyricTheme] = [.ember, .porcelain, .tide, .moss, .rosewood, .noir]
+    static let all: [LyricTheme] = [.ember, .lilac, .porcelain, .tide, .moss, .rosewood, .noir]
 
     static func named(_ id: String) -> LyricTheme {
         all.first(where: { $0.id == id }) ?? .ember

@@ -46,6 +46,7 @@ struct PresetStyle {
     var underlineProgress = false
     var capsuleHighlight = false
     var highlighter = false
+    var stackedWords = false
     var lineTransitionDuration: Double = 0.38
 
     enum RevealUnit: String { case word, character }
@@ -62,6 +63,7 @@ enum AnimationPreset: String, Codable, CaseIterable, Identifiable {
     case monolith
     case pulse
     case paper
+    case poster
 
     var id: String { rawValue }
 
@@ -77,6 +79,7 @@ enum AnimationPreset: String, Codable, CaseIterable, Identifiable {
         case .monolith: return "Monolith"
         case .pulse: return "Pulse"
         case .paper: return "Highlighter"
+        case .poster: return "Poster"
         }
     }
 
@@ -92,13 +95,14 @@ enum AnimationPreset: String, Codable, CaseIterable, Identifiable {
         case .monolith: return "Huge type lands in blocks and owns the frame."
         case .pulse: return "Capsules and a tiny meter move with the line."
         case .paper: return "A moving marker over warm, printed type."
+        case .poster: return "Words stack into a huge, living type poster."
         }
     }
 
     var category: String {
         switch self {
         case .afterglow, .pulse: return "Glow"
-        case .lilt, .paper: return "Editorial"
+        case .lilt, .paper, .poster: return "Editorial"
         case .karaoke: return "Clean"
         case .decode, .typewriter: return "Machine"
         case .focus, .echo, .monolith: return "Cinematic"
@@ -117,6 +121,7 @@ enum AnimationPreset: String, Codable, CaseIterable, Identifiable {
         case .monolith: return "rectangle.portrait"
         case .pulse: return "waveform"
         case .paper: return "doc.text"
+        case .poster: return "textformat.size"
         }
     }
 
@@ -252,6 +257,21 @@ enum AnimationPreset: String, Codable, CaseIterable, Identifiable {
                 trackingEm: 0.004,
                 texture: .paper,
                 highlighter: true
+            )
+        case .poster:
+            return PresetStyle(
+                highlightMode: .tint,
+                baseOpacity: 0.16,
+                wordRise: 24,
+                lineEntrance: .blur,
+                entranceDistance: 34,
+                activeScale: 1.05,
+                glowScale: 0.95,
+                trackingEm: -0.012,
+                italic: true,
+                texture: .grain,
+                stackedWords: true,
+                lineTransitionDuration: 0.5
             )
         }
     }

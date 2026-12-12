@@ -1,27 +1,6 @@
 import Foundation
 import SwiftUI
 
-enum PresentationMode: String, Codable, CaseIterable, Identifiable {
-    case floating
-    case desktop
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .floating: return "Always on top"
-        case .desktop: return "Desktop level"
-        }
-    }
-
-    var subtitle: String {
-        switch self {
-        case .floating: return "Lyrics float above every app and full-screen space."
-        case .desktop: return "Lyrics sit above the wallpaper, behind your windows."
-        }
-    }
-}
-
 enum LyricAlignment: String, Codable, CaseIterable, Identifiable {
     case leading
     case center
@@ -127,9 +106,8 @@ enum LyricWeight: String, Codable, CaseIterable, Identifiable {
 struct AppSettings: Codable, Equatable {
     static let defaultsKey = "app.lilt.settings.v1"
 
-    // Overlay
+    // Desktop lyrics
     var overlayEnabled = true
-    var presentation: PresentationMode = .floating
     var displaySelection = DisplayTarget.main.rawValue
     var clickThrough = true
     var hideWhenPaused = false
@@ -169,18 +147,17 @@ struct AppSettings: Codable, Equatable {
     var appAppearance: AppearanceMode = .system
     var launchAtLogin = false
     var timingOffset = 0.0
-    var showMenuBarIcon = true
 
     init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case overlayEnabled, presentation, displaySelection, clickThrough, hideWhenPaused,
+        case overlayEnabled, displaySelection, clickThrough, hideWhenPaused,
              hideWhenNoLyrics, opacity, fontSize, overlayWidth, positionX, positionY, alignment,
              showUpcomingLines, upcomingLineCount, showTrackInfo, showProgressBar,
              backgroundStyle, backgroundOpacity, cornerRadius, animationPreset, animationSpeed,
              glowIntensity, motionIntensity, respectReduceMotion, fontFamily, fontWeight,
              uppercaseLyrics, letterSpacing, themeID, textColor, highlightColor, secondaryColor,
-             glowColor, appearance, appAppearance, launchAtLogin, timingOffset, showMenuBarIcon
+             glowColor, appearance, appAppearance, launchAtLogin, timingOffset
     }
 
     init(from decoder: Decoder) throws {
@@ -192,7 +169,6 @@ struct AppSettings: Codable, Equatable {
         }
 
         overlayEnabled = value(.overlayEnabled, fallback.overlayEnabled)
-        presentation = value(.presentation, fallback.presentation)
         displaySelection = value(.displaySelection, fallback.displaySelection)
         clickThrough = value(.clickThrough, fallback.clickThrough)
         hideWhenPaused = value(.hideWhenPaused, fallback.hideWhenPaused)
@@ -228,7 +204,6 @@ struct AppSettings: Codable, Equatable {
         appAppearance = value(.appAppearance, fallback.appAppearance)
         launchAtLogin = value(.launchAtLogin, fallback.launchAtLogin)
         timingOffset = value(.timingOffset, fallback.timingOffset)
-        showMenuBarIcon = value(.showMenuBarIcon, fallback.showMenuBarIcon)
     }
 
     static func load(from defaults: UserDefaults = .standard) -> AppSettings {

@@ -50,7 +50,7 @@ final class OverlayWindowController: NSObject {
 
         for managed in windows {
             let panel = managed.panel
-            panel.level = OverlayLevel.level(for: model.settings.presentation)
+            panel.level = OverlayLevel.desktop
             panel.ignoresMouseEvents = model.settings.clickThrough
             panel.isMovableByWindowBackground = !model.settings.clickThrough
             panel.hasShadow = false
@@ -58,8 +58,7 @@ final class OverlayWindowController: NSObject {
             panel.isOpaque = false
             panel.alphaValue = CGFloat(model.settings.opacity.clamped(to: 0.2...1.0))
 
-            let behavior = collectionBehavior(for: model.settings.presentation)
-            panel.collectionBehavior = behavior
+            panel.collectionBehavior = desktopCollectionBehavior
 
             applyFrame(for: managed)
 
@@ -135,8 +134,8 @@ final class OverlayWindowController: NSObject {
         panel.hidesOnDeactivate = false
         panel.worksWhenModal = true
         panel.animationBehavior = .utilityWindow
-        panel.level = .floating
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        panel.level = OverlayLevel.desktop
+        panel.collectionBehavior = desktopCollectionBehavior
         panel.ignoresMouseEvents = false
         panel.isMovable = false
         panel.acceptsMouseMovedEvents = false
@@ -190,7 +189,9 @@ final class OverlayWindowController: NSObject {
                let screen = screens.first(where: { $0.displayID == screenID }) {
                 return [Target(id: "screen-\(screenID)", screen: screen, screenID: screenID)]
             }
-            let screen = NSScreen.main ?? screens[0]
+            // "Main display" means the primary display (the one with the
+            // menu bar), not whichever screen owns the key window right now.
+            let screen = screens.first ?? NSScreen.main ?? screens[0]
             let id = screen.displayID
             return [Target(id: "main", screen: screen, screenID: id)]
         }
@@ -231,10 +232,14 @@ final class OverlayWindowController: NSObject {
     private func overlayHeight(for settings: AppSettings) -> CGFloat {
         let base = settings.clampedFontSize
         let line = base * Typography.lineHeightFactor(settings)
-        let upcoming = settings.showUpcomingLines ? CGFloat(settings.clampedLineCount) : 0
+        let isPoster = settings.resolvedPreset.style.stackedWords
+        let upcoming = settings.showUpcomingLines && !isPoster ? CGFloat(settings.clampedLineCount) : 0
         let upcomingBlock = upcoming * max(22, base * 0.58) * 1.25
         let header: CGFloat = 54
         let padding: CGFloat = 96
+        if isPoster {
+            return max(240, header + line * 3.5 + padding)
+        }
         return max(180, header + line * 1.9 + upcomingBlock + padding)
     }
 
@@ -258,17 +263,8 @@ final class OverlayWindowController: NSObject {
         return NSScreen.main
     }
 
-    private func collectionBehavior(for presentation: PresentationMode) -> NSWindow.CollectionBehavior {
-        var behavior: NSWindow.CollectionBehavior = [.fullScreenAuxiliary, .ignoresCycle]
-        switch presentation {
-        case .floating:
-            behavior.insert(.canJoinAllSpaces)
-            behavior.insert(.stationary)
-        case .desktop:
-            behavior.insert(.canJoinAllSpaces)
-            behavior.insert(.stationary)
-        }
-        return behavior
+    private var desktopCollectionBehavior: NSWindow.CollectionBehavior {
+        [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
     }
 
     // MARK: - Drag persistence

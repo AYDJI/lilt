@@ -7,7 +7,7 @@ struct ContentView: View {
 
     enum SidebarTab: String, CaseIterable, Identifiable {
         case preview = "Preview"
-        case overlay = "Overlay"
+        case overlay = "Desktop"
         case style = "Style"
         case lyrics = "Lyrics"
 
@@ -56,6 +56,7 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .background(WindowAccessor())
         .onAppear {
             Task { @MainActor in
                 model.start()
@@ -140,9 +141,9 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Toggle(isOn: Binding(get: { model.settings.overlayEnabled }, set: { model.settings.overlayEnabled = $0 })) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Desktop overlay")
+                        Text("Desktop lyrics")
                             .font(.system(size: 13, weight: .medium))
-                        Text(model.settings.overlayEnabled ? "Visible" : "Hidden")
+                        Text(model.settings.overlayEnabled ? "Visible on your desktop" : "Hidden")
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                     }
@@ -209,7 +210,7 @@ struct ContentView: View {
                 Button {
                     model.toggleOverlay()
                 } label: {
-                    Label(model.settings.overlayEnabled ? "Hide Overlay" : "Show Overlay",
+                    Label(model.settings.overlayEnabled ? "Hide Lyrics" : "Show Lyrics",
                           systemImage: model.settings.overlayEnabled ? "eye.slash" : "eye")
                 }
                 .buttonStyle(.borderedProminent)
@@ -304,7 +305,7 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Live preview")
                         .font(.system(size: 14, weight: .semibold))
-                    Text("This is the same renderer used by the desktop overlay. Changes apply instantly.")
+                    Text("This is the same renderer used on your desktop. Changes apply instantly.")
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }
@@ -320,20 +321,7 @@ struct ContentView: View {
 
                 VStack {
                     Spacer()
-                    let _ = model.displayTick
-                    LyricsStageView(
-                        track: model.activeTrack ?? (model.isPreviewingDemo ? DemoContent.track : nil),
-                        timeline: model.activeTimeline.isEmpty && model.isPreviewingDemo ? DemoContent.timeline : model.activeTimeline,
-                        lyricsState: model.activeLyricsState,
-                        position: model.displayPosition,
-                        isPlaying: model.isPlaying,
-                        settings: model.settings,
-                        artworkPalette: model.artworkPalette,
-                        showsTrackInfo: true,
-                        compact: false
-                    )
-                    .padding(.horizontal, 30)
-                    .padding(.vertical, 28)
+                    LiveStageView(model: model)
                     Spacer()
                 }
             }
@@ -424,7 +412,7 @@ struct ContentView: View {
     private func presetCard(_ preset: AnimationPreset) -> some View {
         let selected = model.settings.animationPreset == preset
         return Button {
-            model.settings.animationPreset = preset
+            model.applyPreset(preset)
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
@@ -463,20 +451,9 @@ struct ContentView: View {
 
     private var overlaySettings: some View {
         VStack(alignment: .leading, spacing: 18) {
-            sectionTitle("Overlay", subtitle: "Where the lyrics live, and how they behave.")
+            sectionTitle("Desktop", subtitle: "The lyrics live on your desktop, behind your windows and above the wallpaper.")
 
             Grid(alignment: .leading, horizontalSpacing: 22, verticalSpacing: 16) {
-                GridRow {
-                    settingLabel("Placement")
-                    Picker("Placement", selection: Binding(get: { model.settings.presentation }, set: { model.settings.presentation = $0 })) {
-                        ForEach(PresentationMode.allCases) { mode in
-                            Text(mode.title).tag(mode)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 360)
-                }
-
                 GridRow {
                     settingLabel("Display")
                     Picker("Display", selection: Binding(get: { model.settings.displaySelection }, set: { model.settings.displaySelection = $0 })) {
@@ -521,7 +498,6 @@ struct ContentView: View {
                     Toggle("Click-through (mouse passes through)", isOn: Binding(get: { model.settings.clickThrough }, set: { model.settings.clickThrough = $0 }))
                     Toggle("Hide when music is paused", isOn: Binding(get: { model.settings.hideWhenPaused }, set: { model.settings.hideWhenPaused = $0 }))
                     Toggle("Hide when lyrics are unavailable", isOn: Binding(get: { model.settings.hideWhenNoLyrics }, set: { model.settings.hideWhenNoLyrics = $0 }))
-                    Toggle("Show in menu bar", isOn: Binding(get: { model.settings.showMenuBarIcon }, set: { model.settings.showMenuBarIcon = $0 }))
 
                     HStack(spacing: 10) {
                         Button("Reset Position") { model.settings.resetPosition() }
@@ -532,8 +508,8 @@ struct ContentView: View {
                     .padding(.top, 6)
 
                     Text(model.settings.clickThrough
-                         ? "Tip: turn click-through off to drag the overlay directly. Turn it back on when you're happy with the position."
-                         : "Drag the overlay on your desktop to place it. Your position is saved automatically.")
+                         ? "Tip: turn click-through off to drag the lyrics directly. Turn it back on when you're happy with the position."
+                         : "Drag the lyrics on your desktop to place them. Your position is saved automatically.")
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -789,5 +765,55 @@ struct ContentView: View {
         let minutes = total / 60
         let secs = total % 60
         return String(format: "%d:%02d", minutes, secs)
+    }
+}
+
+/// Scopes the 15 fps lyric clock to the stage itself so the surrounding
+/// settings window does not re-evaluate its whole body on every tick.
+private struct LiveStageView: View {
+    @ObservedObject var model: AppModel
+
+    var body: some View {
+        let _ = model.settings.resolvedPreset.style.stackedWords ? model.posterTick : model.displayTick
+        LyricsStageView(
+            track: model.activeTrack ?? (model.isPreviewingDemo ? DemoContent.track : nil),
+            timeline: model.activeTimeline.isEmpty && model.isPreviewingDemo ? DemoContent.timeline : model.activeTimeline,
+            lyricsState: model.activeLyricsState,
+            position: model.displayPosition,
+            isPlaying: model.isPlaying,
+            settings: model.settings,
+            artworkPalette: model.artworkPalette,
+            showsTrackInfo: true,
+            compact: false
+        )
+        .padding(.horizontal, 30)
+        .padding(.vertical, 28)
+    }
+}
+
+
+/// Hands SwiftUI's settings window to the close guard so closing it hides the
+/// window instead of ending the desktop lyrics session.
+private struct WindowAccessor: NSViewRepresentable {
+    final class Probe: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            install()
+        }
+
+        func install() {
+            guard let window else { return }
+            DispatchQueue.main.async {
+                SettingsWindowGuard.shared.install(on: window)
+            }
+        }
+    }
+
+    func makeNSView(context: Context) -> NSView {
+        Probe()
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        (nsView as? Probe)?.install()
     }
 }

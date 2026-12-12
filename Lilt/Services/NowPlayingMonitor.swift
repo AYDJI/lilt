@@ -9,6 +9,14 @@ final class NowPlayingMonitor: NSObject {
     var onChange: ((NowPlayingSnapshot) -> Void)?
 
     private let queue = DispatchQueue(label: "app.lilt.nowplaying", qos: .userInitiated)
+    /// MediaRemote invokes its completion handlers on the queue it is given.
+    /// They must not land on `queue` while `poll` is waiting on the group for
+    /// them, or every request would time out after the full 0.8s grace period.
+    private let mediaRemoteCallbackQueue = DispatchQueue(
+        label: "app.lilt.nowplaying.mediaremote",
+        qos: .userInitiated,
+        attributes: .concurrent
+    )
     private var timer: DispatchSourceTimer?
     private var lastSnapshot = NowPlayingSnapshot.empty
     private var lastTrackID: String?
@@ -208,7 +216,7 @@ final class NowPlayingMonitor: NSObject {
 
         if let getNowPlayingInfo {
             group.enter()
-            getNowPlayingInfo(queue) { dict in
+            getNowPlayingInfo(mediaRemoteCallbackQueue) { dict in
                 if let dict = dict as? [String: Any] {
                     info = dict
                 }
@@ -218,7 +226,7 @@ final class NowPlayingMonitor: NSObject {
 
         if let getIsPlaying {
             group.enter()
-            getIsPlaying(queue) { value in
+            getIsPlaying(mediaRemoteCallbackQueue) { value in
                 isPlaying = value
                 group.leave()
             }
@@ -226,7 +234,7 @@ final class NowPlayingMonitor: NSObject {
 
         if let getNowPlayingClient {
             group.enter()
-            getNowPlayingClient(queue) { client in
+            getNowPlayingClient(mediaRemoteCallbackQueue) { client in
                 if let client {
                     source = self.source(from: client)
                 }

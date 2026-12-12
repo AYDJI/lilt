@@ -8,7 +8,7 @@ No subscription. No account. No telemetry. No Electron.
 
 ## Why Lilt
 
-- **Desktop-native overlay** — lyrics sit on your desktop or float above every app, in a transparent borderless window.
+- **Desktop-native overlay** — lyrics sit on your desktop, above the wallpaper and behind your windows, in a transparent borderless panel.
 - **Beautiful motion** — word-by-word reveals, fades, blur/focus, decoding, typewriter, karaoke wipe, echo, and more.
 - **Automatic now playing** — detects Apple Music, Spotify, and other apps that expose macOS Now Playing info.
 - **Free lyrics** — uses the LRCLIB public API (no API key, no paid service).
@@ -18,10 +18,8 @@ No subscription. No account. No telemetry. No Electron.
 ## Features
 
 ### Desktop lyrics overlay
-- Transparent, borderless overlay window.
-- Two presentation modes:
-  - **Always on top** — floats above apps and full-screen spaces.
-  - **Desktop level** — sits above the wallpaper, behind normal windows.
+- Transparent, borderless panel pinned to the desktop level — above the wallpaper, behind normal app windows.
+- Never floats over your work, and never steals focus.
 - Drag to position (when click-through is off).
 - Works across multiple displays (main, active, all, or a specific display).
 - Adjustable opacity, font size, width, alignment, and background style.
@@ -30,7 +28,7 @@ No subscription. No account. No telemetry. No Electron.
 - Light and dark appearances.
 
 ### Animation presets
-Lilt ships with 10 animation styles, all rendered live:
+Lilt ships with 11 animation styles, all rendered live:
 
 | Preset | Feel |
 |---|---|
@@ -44,8 +42,9 @@ Lilt ships with 10 animation styles, all rendered live:
 | Monolith | Big type lands in blocks |
 | Pulse | Capsule highlights with a small meter |
 | Highlighter | A moving marker over warm, printed type |
+| Poster | Stacked words, huge lavender serif, grainy dark pool and sketched marks |
 
-Every preset is customizable (speed, glow, motion, font, colors, spacing, casing, line count).
+Every preset is customizable (speed, glow, motion, font, colors, spacing, casing, line count). Poster also ships with the bundled **Playfair Display Italic** display serif (SIL Open Font License), so the style looks the same on every Mac without installing a font.
 
 ### Music detection
 Lilt reads macOS Now Playing information through the system MediaRemote framework and uses AppleScript fallbacks for Apple Music and Spotify position/state when needed.
@@ -72,7 +71,7 @@ When the song changes, lyrics update automatically.
 - Font family (built-in Apple fonts + installed system fonts).
 - Font weight, size, letter spacing, alignment, uppercase.
 - Text, highlight, secondary, and glow colors.
-- Theme presets (Ember, Porcelain, Tide, Moss, Rosewood, Noir) plus custom colors.
+- Theme presets (Ember, Lilac, Porcelain, Tide, Moss, Rosewood, Noir) plus custom colors.
 - Overlay width/opacity/background/corner feel.
 - Upcoming line count (0–3).
 - Track info visibility (auto/always/never).
@@ -131,11 +130,12 @@ xcodegen generate
 4. Lyrics appear on your desktop.
 5. Turn **click-through** off to drag the overlay; turn it on when placed.
 6. Customize preset, colors, font, size, and timing from the main window.
+7. Closing the settings window hides it; Lilt keeps running on the desktop. Reopen it from the Dock, or use **Lilt → Quit Lilt** (⌘Q) to stop the lyrics.
 
 ### Tips
 - **No lyrics?** Not every track is in LRCLIB yet. Lilt shows a calm “no lyrics” state and keeps trying the next track.
 - **Sync feels off?** Use the timing offset slider (+/-) in *Lyrics & timing*.
-- **Overlay in the way?** Enable click-through, lower opacity, or switch to Desktop level.
+- **Overlay in the way?** Enable click-through or lower the overlay opacity.
 - **Want to position it?** Disable click-through and drag the overlay, or use Reset/Nudge controls.
 
 ## Privacy
@@ -160,7 +160,7 @@ Lilt/
   Overlay/    Transparent NSPanel window/controller
   LyricsUI/   Lyric renderer and animation engine
   Views/      Main settings window
-  Resources/  Assets, Info.plist
+  Resources/  Assets, Info.plist, bundled fonts and their licenses
 ```
 
 ## Notes on macOS permissions
@@ -184,4 +184,5 @@ MIT — see [LICENSE](LICENSE).
 ## Credits
 
 - Lyrics data provided by [LRCLIB](https://lrclib.net).
+- **Playfair Display** by Claus Eggers Sørensen, bundled for the Poster preset under the SIL Open Font License. The license text lives in `Lilt/Resources/Fonts/OFL.txt`.
 - Inspired by the desktop-lyrics concept popularized by VoxelVerse.

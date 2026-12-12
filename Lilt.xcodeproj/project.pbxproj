@@ -7,10 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		033EE46FBF852E23491CEC78 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = C225A1B3CE573B146DBA967F /* OFL.txt */; };
 		059C29C62C73A11391186A2B /* Lyrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA4DF89D88C15446368F5ACD /* Lyrics.swift */; };
 		1D7FD2E790C83FD48BFE6641 /* OverlayRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B42BFB05608A82F884BC61A5 /* OverlayRootView.swift */; };
 		20A4F371947B017209876EFC /* OverlayWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B6C039BDDB5F00AFE8C2B13 /* OverlayWindowController.swift */; };
 		3772371B3A97F969741CDAA0 /* AnimationPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76F409222806679FD013AFA7 /* AnimationPreset.swift */; };
+		3B6E6DE1AA6E7A16E72E1A92 /* PlayfairDisplay-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 757EF32D4AF025E3B3A0BA02 /* PlayfairDisplay-Italic.ttf */; };
 		45F885B93B57FFC6BE59E6DB /* LRCLIBClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E16E4131DD03A5C7808935D0 /* LRCLIBClient.swift */; };
 		5A41BB06078A2C4F4B6D42DE /* OverlayWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A62402F6DABBF32E2C0DA950 /* OverlayWindow.swift */; };
 		5D0F1A305B9F6606B64BC086 /* ArtworkColorExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E44A0C5B3BEAC2E9CAC85C0 /* ArtworkColorExtractor.swift */; };
@@ -21,6 +23,7 @@
 		819819C41F1C97DB511D327F /* RGBA.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1243AEEB85F89389099079 /* RGBA.swift */; };
 		86166EAB56B33E73EC01D877 /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F5B843E4F9BDE2E9BA78D52 /* Typography.swift */; };
 		8859B7D85D8E11A1D4B43E1F /* LyricsCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DA7CF77AE8447F52F84FEFB /* LyricsCache.swift */; };
+		935E9E6332988E384A7EB847 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 687E559CE1F359CFDC1FD695 /* AppDelegate.swift */; };
 		9868799C0499B4CB818E14E2 /* LRCParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = E49BBBCB70CF4AB55DA03F59 /* LRCParser.swift */; };
 		993B2A8EE48079F411B533EC /* Lyrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA4DF89D88C15446368F5ACD /* Lyrics.swift */; };
 		A0394111D08053CC571210CB /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D66A186849A492D884CEB73 /* AppSettings.swift */; };
@@ -31,7 +34,6 @@
 		C8F3A0F1FA5015243E222DFB /* ServiceManagement.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4E5CAA115F5B2062FA1FABD4 /* ServiceManagement.framework */; };
 		D290FAA5445AEA7780E868AE /* LiltApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED490A7F9FCC7ABA90042E03 /* LiltApp.swift */; };
 		E0326F9F90F860BBC90E2CA7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 236DDE98808330EEBAB91923 /* Assets.xcassets */; };
-		E4A90DF8A3F5E695089F4767 /* MenuBarMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82CBD8F61346B8DCDE9D2917 /* MenuBarMenuView.swift */; };
 		E4FBE3028B94BE28DECC03D3 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 368C3F5C299FE76DA88C0DB8 /* AppModel.swift */; };
 		F3C58DC5E7FB8EA5C6786049 /* LyricsStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61A56D935233FE82F7786497 /* LyricsStageView.swift */; };
 		F4AAF6EBDA0FEA9750C164F6 /* RGBA.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1243AEEB85F89389099079 /* RGBA.swift */; };
@@ -55,9 +57,10 @@
 		530682B6389ADB45866538EE /* Screen+DisplayID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Screen+DisplayID.swift"; sourceTree = "<group>"; };
 		5DA7CF77AE8447F52F84FEFB /* LyricsCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsCache.swift; sourceTree = "<group>"; };
 		61A56D935233FE82F7786497 /* LyricsStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsStageView.swift; sourceTree = "<group>"; };
+		687E559CE1F359CFDC1FD695 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		757EF32D4AF025E3B3A0BA02 /* PlayfairDisplay-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PlayfairDisplay-Italic.ttf"; sourceTree = "<group>"; };
 		76F409222806679FD013AFA7 /* AnimationPreset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimationPreset.swift; sourceTree = "<group>"; };
 		81F2D7F878538F4BB7000A0A /* LaunchAtLoginManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLoginManager.swift; sourceTree = "<group>"; };
-		82CBD8F61346B8DCDE9D2917 /* MenuBarMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarMenuView.swift; sourceTree = "<group>"; };
 		89C718AB2187719614D5E83F /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		8E44A0C5B3BEAC2E9CAC85C0 /* ArtworkColorExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkColorExtractor.swift; sourceTree = "<group>"; };
 		973151F373428B5B1B717E05 /* LyricTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricTheme.swift; sourceTree = "<group>"; };
@@ -68,6 +71,7 @@
 		B42BFB05608A82F884BC61A5 /* OverlayRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayRootView.swift; sourceTree = "<group>"; };
 		B5F7DDB5E8CDC3B881197FCB /* LRCParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRCParserTests.swift; sourceTree = "<group>"; };
 		BDCED334E866EA8EB13637F3 /* LyricsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsProvider.swift; sourceTree = "<group>"; };
+		C225A1B3CE573B146DBA967F /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
 		E16E4131DD03A5C7808935D0 /* LRCLIBClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRCLIBClient.swift; sourceTree = "<group>"; };
 		E42CA2AF55F3F0FBE70F803D /* FlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowLayout.swift; sourceTree = "<group>"; };
 		E49BBBCB70CF4AB55DA03F59 /* LRCParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LRCParser.swift; sourceTree = "<group>"; };
@@ -120,6 +124,7 @@
 			isa = PBXGroup;
 			children = (
 				236DDE98808330EEBAB91923 /* Assets.xcassets */,
+				FAD206794AD452EB1603DA2B /* Fonts */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -137,7 +142,6 @@
 			isa = PBXGroup;
 			children = (
 				89C718AB2187719614D5E83F /* ContentView.swift */,
-				82CBD8F61346B8DCDE9D2917 /* MenuBarMenuView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -164,6 +168,7 @@
 		A3613393DEB58382FE1B59F2 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				687E559CE1F359CFDC1FD695 /* AppDelegate.swift */,
 				368C3F5C299FE76DA88C0DB8 /* AppModel.swift */,
 				ED490A7F9FCC7ABA90042E03 /* LiltApp.swift */,
 			);
@@ -222,6 +227,15 @@
 				0F5B843E4F9BDE2E9BA78D52 /* Typography.swift */,
 			);
 			path = Domain;
+			sourceTree = "<group>";
+		};
+		FAD206794AD452EB1603DA2B /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				C225A1B3CE573B146DBA967F /* OFL.txt */,
+				757EF32D4AF025E3B3A0BA02 /* PlayfairDisplay-Italic.ttf */,
+			);
+			path = Fonts;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -308,6 +322,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				E0326F9F90F860BBC90E2CA7 /* Assets.xcassets in Resources */,
+				033EE46FBF852E23491CEC78 /* OFL.txt in Resources */,
+				3B6E6DE1AA6E7A16E72E1A92 /* PlayfairDisplay-Italic.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -319,6 +335,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3772371B3A97F969741CDAA0 /* AnimationPreset.swift in Sources */,
+				935E9E6332988E384A7EB847 /* AppDelegate.swift in Sources */,
 				E4FBE3028B94BE28DECC03D3 /* AppModel.swift in Sources */,
 				A0394111D08053CC571210CB /* AppSettings.swift in Sources */,
 				5D0F1A305B9F6606B64BC086 /* ArtworkColorExtractor.swift in Sources */,
@@ -335,7 +352,6 @@
 				8859B7D85D8E11A1D4B43E1F /* LyricsCache.swift in Sources */,
 				C791DF55CEB3A4301E1B82A8 /* LyricsProvider.swift in Sources */,
 				F3C58DC5E7FB8EA5C6786049 /* LyricsStageView.swift in Sources */,
-				E4A90DF8A3F5E695089F4767 /* MenuBarMenuView.swift in Sources */,
 				FF3C8921550F5B50C54BC04C /* NowPlaying.swift in Sources */,
 				FCA5423F05BB37B2A27AE71E /* NowPlayingMonitor.swift in Sources */,
 				1D7FD2E790C83FD48BFE6641 /* OverlayRootView.swift in Sources */,

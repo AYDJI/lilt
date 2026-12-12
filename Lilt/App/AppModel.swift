@@ -9,23 +9,38 @@ final class AppModel: ObservableObject {
         didSet { persistSettings(oldValue: oldValue) }
     }
     @Published private(set) var snapshot: NowPlayingSnapshot = .empty
-    @Published private(set) var timeline: LyricsTimeline = .empty
+    @Published private(set) var timeline: LyricsTimeline = .empty {
+        didSet { posterWordsByLine.removeAll() }
+    }
     @Published private(set) var lyricsState: LyricsLoadState = .idle
     @Published private(set) var artwork: NSImage?
     @Published private(set) var artworkPalette: ArtworkPalette = .neutral
     @Published private(set) var statusMessage: String = "Play a song in Apple Music or Spotify."
     @Published var isPreviewingDemo = false
     @Published private(set) var displayTick: Int = 0
+    /// The Poster style does not need a 15 fps clock: words stay put once they
+    /// land, and their entrance is a one-shot SwiftUI animation. This only
+    /// changes when the active word (or line) changes.
+    @Published private(set) var posterTick: Int = 0
 
     private let monitor = NowPlayingMonitor()
     private var lyricsTask: Task<Void, Never>?
     private var currentTrackID: String?
     private var didStart = false
     private var displayTimer: Timer?
+    private var lastPosterKey: String?
+    /// Standard (non-enhanced) LRC lines have no word timings, so the split is
+    /// derived on demand. Keep one line's split around instead of rebuilding it
+    /// on every 15 fps clock check.
+    private var posterWordsByLine: [Int: [LyricWord]] = [:]
+    private var overlayUpdateScheduled = false
+    private var pendingStructuralOverlayUpdate = false
+    private var saveWorkItem: DispatchWorkItem?
 
     let overlayController = OverlayWindowController()
 
     init(settings: AppSettings = .load()) {
+        Typography.registerBundledFonts()
         self.settings = settings
         self.monitor.onChange = { [weak self] snapshot in
             Task { @MainActor in
@@ -42,17 +57,77 @@ final class AppModel: ObservableObject {
         syncLaunchAtLoginState()
         startDisplayTimer()
         monitor.start()
+        if ProcessInfo.processInfo.arguments.contains("--demo") {
+            setDemoPreview(true)
+        }
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.flushSettings()
+            }
+        }
+    }
+
+    func flushSettings() {
+        saveWorkItem?.cancel()
+        saveWorkItem = nil
+        settings.save()
     }
 
     private func startDisplayTimer() {
         displayTimer?.invalidate()
+        // A lightweight clock only runs while something is actually moving. It
+        // is deliberately a published tick rather than a SwiftUI TimelineView:
+        // the latter could re-enter view updates while AppKit panels were being
+        // resized, which made the app unresponsive.
         displayTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 12.0, repeats: true) { [weak self] _ in
             guard let self else { return }
             Task { @MainActor in
                 guard self.isPlaying || self.isPreviewingDemo else { return }
-                self.displayTick &+= 1
+                self.advanceLyricClock()
             }
         }
+    }
+
+    /// Advances whichever clock the current preset needs. Text styles want a
+    /// smooth 12 fps tick; Poster only needs one update per word.
+    private func advanceLyricClock() {
+        if settings.resolvedPreset.style.stackedWords {
+            let position = displayPosition
+            let key = posterKey(at: position)
+            if key != lastPosterKey {
+                lastPosterKey = key
+                posterTick &+= 1
+            }
+        } else {
+            displayTick &+= 1
+        }
+    }
+
+    private func posterKey(at position: TimeInterval) -> String? {
+        guard let line = activeTimeline.activeLine(at: position) else { return nil }
+        let words: [LyricWord]
+        if !line.words.isEmpty {
+            words = line.words
+        } else if let cached = posterWordsByLine[line.id] {
+            words = cached
+        } else {
+            words = LyricsTimelineBuilder.standardWords(
+                text: line.text,
+                lineStart: line.start,
+                singEnd: line.singEnd
+            )
+            posterWordsByLine[line.id] = words
+        }
+        guard !words.isEmpty else { return "\(line.id)-empty" }
+        var active = 0
+        for (index, word) in words.enumerated() where position + 0.001 >= word.start {
+            active = index
+        }
+        return "\(line.id)-\(active)"
     }
 
     // MARK: - Derived state
@@ -159,7 +234,21 @@ final class AppModel: ObservableObject {
     }
 
     func applyTheme(_ theme: LyricTheme) {
-        theme.apply(to: &settings)
+        var updated = settings
+        theme.apply(to: &updated)
+        settings = updated
+    }
+
+    /// Selecting a preset is a single settings mutation so SwiftUI only sees
+    /// one change. The Poster preset suggests its lavender palette when the
+    /// person has not chosen a different theme yet.
+    func applyPreset(_ preset: AnimationPreset) {
+        var updated = settings
+        updated.animationPreset = preset
+        if preset == .poster && updated.themeID == LyricTheme.ember.id {
+            LyricTheme.lilac.apply(to: &updated)
+        }
+        settings = updated
     }
 
     func useCustomTheme() {
@@ -183,6 +272,8 @@ final class AppModel: ObservableObject {
     }
 
     func setDemoPreview(_ enabled: Bool) {
+        lastPosterKey = nil
+        posterWordsByLine.removeAll()
         isPreviewingDemo = enabled
         if enabled {
             artwork = DemoContent.artwork
@@ -193,7 +284,7 @@ final class AppModel: ObservableObject {
             artworkPalette = ArtworkColorExtractor.palette(from: snapshot.artwork)
             statusMessage = snapshot.track == nil ? "Play a song in Apple Music or Spotify." : statusMessage
         }
-        overlayController.update()
+        scheduleOverlayUpdate(structural: true)
     }
 
     // MARK: - Snapshot handling
@@ -215,21 +306,28 @@ final class AppModel: ObservableObject {
             currentTrackID = nil
             timeline = .empty
             lyricsState = .idle
+            lastPosterKey = nil
+            posterWordsByLine.removeAll()
             statusMessage = "Play a song in Apple Music or Spotify."
-            overlayController.update()
+            scheduleOverlayUpdate(structural: true)
             return
         }
 
         if track.id != previousTrackID {
             currentTrackID = track.id
-            isPreviewingDemo = false
-            statusMessage = "Listening to \(track.displayTitle)."
+            // Keep an explicit demo preview alive; real track updates still
+            // resolve in the background so lyrics are ready when demo is off.
+            lastPosterKey = nil
+            posterWordsByLine.removeAll()
+            if !isPreviewingDemo {
+                statusMessage = "Listening to \(track.displayTitle)."
+            }
             resolveLyrics(for: track, force: false)
         } else if lyricsState == .idle {
             resolveLyrics(for: track, force: false)
         }
 
-        overlayController.update()
+        scheduleOverlayUpdate(structural: false)
     }
 
     private func resolveLyrics(for track: Track, force: Bool) {
@@ -252,7 +350,7 @@ final class AppModel: ObservableObject {
                     self.statusMessage = cached.timeline.isInstrumental
                         ? "This track is marked as instrumental."
                         : "Lyrics from \(cached.sourceLabel)."
-                    self.overlayController.update()
+                    self.scheduleOverlayUpdate(structural: true)
                 }
             }
 
@@ -284,7 +382,7 @@ final class AppModel: ObservableObject {
                         self.statusMessage = message
                     }
                 }
-                self.overlayController.update()
+                self.scheduleOverlayUpdate(structural: false)
             }
         }
     }
@@ -292,7 +390,8 @@ final class AppModel: ObservableObject {
     // MARK: - Settings
 
     private func persistSettings(oldValue: AppSettings) {
-        settings.save()
+        scheduleSettingsSave()
+
         if oldValue.launchAtLogin != settings.launchAtLogin {
             let ok = LaunchAtLoginManager.setEnabled(settings.launchAtLogin)
             if !ok {
@@ -303,8 +402,7 @@ final class AppModel: ObservableObject {
             applyAppearance()
         }
 
-        let structural = oldValue.presentation != settings.presentation
-            || oldValue.displaySelection != settings.displaySelection
+        let structural = oldValue.displaySelection != settings.displaySelection
         let frameAffecting = oldValue.overlayWidth != settings.overlayWidth
             || oldValue.fontSize != settings.fontSize
             || oldValue.positionX != settings.positionX
@@ -314,12 +412,40 @@ final class AppModel: ObservableObject {
             || oldValue.hideWhenPaused != settings.hideWhenPaused
             || oldValue.hideWhenNoLyrics != settings.hideWhenNoLyrics
 
-        if structural {
-            overlayController.update()
-        } else if frameAffecting || behavior {
-            overlayController.updateVisuals()
+        if structural || frameAffecting || behavior {
+            scheduleOverlayUpdate(structural: structural)
         }
         // Pure visual/style changes are picked up by SwiftUI bindings.
+    }
+
+    /// Coalesces window work and runs it after the current SwiftUI update.
+    /// Mutating @Published state or creating NSHostingViews while SwiftUI is
+    /// evaluating a body is what produced the old
+    /// "Publishing changes from within view updates" spin.
+    private func scheduleOverlayUpdate(structural: Bool) {
+        pendingStructuralOverlayUpdate = pendingStructuralOverlayUpdate || structural
+        guard !overlayUpdateScheduled else { return }
+        overlayUpdateScheduled = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.overlayUpdateScheduled = false
+            let structural = self.pendingStructuralOverlayUpdate
+            self.pendingStructuralOverlayUpdate = false
+            if structural {
+                self.overlayController.update()
+            } else {
+                self.overlayController.updateVisuals()
+            }
+        }
+    }
+
+    /// Persisting on every drag event is wasteful; debounce briefly.
+    private func scheduleSettingsSave() {
+        saveWorkItem?.cancel()
+        let settings = self.settings
+        let item = DispatchWorkItem { settings.save() }
+        saveWorkItem = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: item)
     }
 
     private func applyAppearance() {

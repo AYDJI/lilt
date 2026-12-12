@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct LyricsStageView: View {
@@ -26,7 +27,11 @@ struct LyricsStageView: View {
             }
 
             ZStack {
-                stageBackground
+                if style.stackedWords {
+                    posterScrim
+                } else {
+                    stageBackground
+                }
 
                 VStack(alignment: settings.alignment.swiftUIAlignment, spacing: compact ? 14 : 20) {
                     if let track, track.hasUsableMetadata {
@@ -85,22 +90,19 @@ struct LyricsStageView: View {
                 Capsule()
                     .fill(theme.highlight.opacity(isPlaying ? 0.85 : 0.28))
                     .frame(width: 3, height: barHeight(index: index))
-                    .animation(
-                        isPlaying
-                            ? .easeInOut(duration: 0.28).repeatForever(autoreverses: true).delay(Double(index) * 0.07)
-                            : .easeOut(duration: 0.2),
-                        value: isPlaying
-                    )
             }
         }
         .frame(width: 18, height: 16, alignment: .bottom)
         .accessibilityHidden(true)
     }
 
+    /// Driven directly by song time instead of a repeatForever animation.
+    /// Permanent animations on a view that is redrawn every tick were both
+    /// expensive and prone to restarting mid-frame.
     private func barHeight(index: Int) -> CGFloat {
         guard isPlaying else { return 4 + CGFloat(index % 2) * 2 }
-        let heights: [CGFloat] = [7, 14, 9, 16]
-        return heights[index % heights.count]
+        let phase = position * 4.2 + Double(index) * 0.85
+        return 5 + CGFloat((sin(phase) + 1) / 2) * 9
     }
 
     private var lyricsStateLabel: String? {
@@ -114,6 +116,32 @@ struct LyricsStageView: View {
     }
 
     // MARK: - Stage
+
+    /// A soft near-black pool under the Poster stack, so lavender type keeps
+    /// the grainy, low-light look of the reference even over a bright desktop.
+    @ViewBuilder
+    private var posterScrim: some View {
+        if settings.backgroundStyle == .none {
+            Color.clear
+        } else {
+            // The dark pool is part of the Poster look, not a general backdrop,
+            // so it keeps a floor even when the background slider is at zero.
+            let strength = max(settings.backgroundOpacity, 0.85)
+            RadialGradient(
+                colors: [
+                    Color(hex: 0x08060D).opacity(0.92 * strength),
+                    Color(hex: 0x08060D).opacity(0.78 * strength),
+                    Color(hex: 0x08060D).opacity(0.32 * strength),
+                    .clear
+                ],
+                center: .center,
+                startRadius: 40,
+                endRadius: 640
+            )
+            .blur(radius: 14)
+            .allowsHitTesting(false)
+        }
+    }
 
     @ViewBuilder
     private var stageBackground: some View {
@@ -171,7 +199,7 @@ struct LyricsStageView: View {
                     .transition(lineTransition)
                     .frame(maxWidth: .infinity, alignment: Alignment(horizontal: settings.alignment.swiftUIAlignment, vertical: .center))
 
-                if settings.showUpcomingLines && !upcoming.isEmpty {
+                if settings.showUpcomingLines && !style.stackedWords && !upcoming.isEmpty {
                     VStack(alignment: settings.alignment.swiftUIAlignment, spacing: compact ? 6 : 8) {
                         ForEach(Array(upcoming.enumerated()), id: \.element.id) { item in
                             let line = item.element
@@ -254,7 +282,9 @@ struct LyricsStageView: View {
         let lineReveal = line.appearanceProgress(at: position, lineTransitionDuration: style.lineTransitionDuration)
 
         Group {
-            if style.highlighter {
+            if style.stackedWords {
+                posterLine(words: words, lineID: line.id)
+            } else if style.highlighter {
                 highlightedLine(words: words, line: line)
             } else if style.underlineProgress {
                 karaokeLine(words: words, line: line)
@@ -444,6 +474,139 @@ struct LyricsStageView: View {
         .frame(maxWidth: .infinity, alignment: Alignment(horizontal: settings.alignment.swiftUIAlignment, vertical: .center))
     }
 
+    // MARK: - Poster
+
+    private struct PosterWord: Identifiable {
+        let word: LyricWord
+        let index: Int
+        let distance: Int
+
+        var id: Int { word.id }
+    }
+
+    /// The Poster preset keeps the last few words of the line on screen as a
+    /// descending stack. The current word is huge, the next one waits beneath
+    /// it as a soft ghost, and old words shrink upward as the line moves on.
+    ///
+    /// This style only updates when the active word changes. Each word's
+    /// entrance is a one-shot SwiftUI animation, so between words the overlay
+    /// is completely static and costs nothing to display.
+    private func posterLine(words: [LyricWord], lineID: Int) -> some View {
+        let active = posterActiveIndex(words: words)
+        let items = posterVisibleWords(words: words, active: active)
+        let activeSize = min(max(84, settings.clampedFontSize * 2.9), 220)
+
+        return ZStack {
+            posterAtmosphere(activeSize: activeSize)
+            posterDoodles(active: active, activeSize: activeSize, lineID: lineID)
+
+            VStack(spacing: activeSize * -0.052) {
+                ForEach(items) { item in
+                    PosterWordView(
+                        text: displayText(item.word.text),
+                        index: item.index,
+                        distance: item.distance,
+                        activeSize: activeSize,
+                        maxWidth: settings.clampedOverlayWidth - 72,
+                        settings: settings,
+                        style: style,
+                        theme: theme
+                    )
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, activeSize * 0.08)
+    }
+
+    private func posterActiveIndex(words: [LyricWord]) -> Int {
+        guard !words.isEmpty else { return 0 }
+        var active = 0
+        for (index, word) in words.enumerated() {
+            if position + 0.001 >= word.start {
+                active = index
+            }
+        }
+        return active
+    }
+
+    private func posterVisibleWords(words: [LyricWord], active: Int) -> [PosterWord] {
+        guard !words.isEmpty, words.indices.contains(active) else { return [] }
+        let maxPrevious = min(2, active)
+        let first = max(0, active - maxPrevious)
+        let last = min(words.count - 1, active + 1)
+        guard first <= last else { return [] }
+        return (first...last).map { index in
+            PosterWord(word: words[index], index: index, distance: active - index)
+        }
+    }
+
+    /// Sparse, hand-drawn marks around the stack. They change with the line
+    /// and word so they feel sketched on rather than tiled wallpaper.
+    @ViewBuilder
+    private func posterDoodles(active: Int, activeSize: CGFloat, lineID: Int) -> some View {
+        let variant = abs(lineID &* 7 &+ active &* 5) % 13
+        let stroke = theme.highlight.opacity(0.55)
+        let width = max(1.4, activeSize * 0.014)
+
+        ZStack {
+            if variant == 3 {
+                PosterSparkle()
+                    .stroke(stroke, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+                    .frame(width: activeSize * 0.18, height: activeSize * 0.18)
+                    .rotationEffect(.degrees(-9))
+                    .offset(x: min(activeSize * 1.7, settings.clampedOverlayWidth * 0.36), y: -activeSize * 0.46)
+            } else if variant == 7 {
+                PosterScribble()
+                    .stroke(stroke, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+                    .frame(width: activeSize * 0.52, height: activeSize * 0.15)
+                    .rotationEffect(.degrees(-4))
+                    .offset(x: min(activeSize * 1.45, settings.clampedOverlayWidth * 0.31), y: activeSize * 0.58)
+            } else if variant == 10 {
+                PosterOrbit()
+                    .stroke(stroke, style: StrokeStyle(lineWidth: width, lineCap: .round))
+                    .frame(width: activeSize * 0.30, height: activeSize * 0.23)
+                    .rotationEffect(.degrees(14))
+                    .offset(x: -activeSize * 1.5, y: -activeSize * 0.10)
+            }
+        }
+        .transition(.scale(scale: 0.72).combined(with: .opacity))
+        .animation(.easeOut(duration: 0.3), value: active)
+        .allowsHitTesting(false)
+    }
+
+    private func posterAtmosphere(activeSize: CGFloat) -> some View {
+        ZStack {
+            RadialGradient(
+                colors: [
+                    Color.black.opacity(0.58),
+                    Color.black.opacity(0.30),
+                    .clear
+                ],
+                center: .center,
+                startRadius: activeSize * 0.2,
+                endRadius: activeSize * 2.4
+            )
+
+            RadialGradient(
+                colors: [
+                    theme.glow.opacity(0.30 * settings.glowIntensity * settings.backgroundOpacity),
+                    theme.highlight.opacity(0.10 * settings.backgroundOpacity),
+                    .clear
+                ],
+                center: .center,
+                startRadius: activeSize * 0.1,
+                endRadius: activeSize * 3.1
+            )
+
+            PosterGrain(opacity: 0.18)
+                .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
+                .padding(-activeSize * 0.5)
+        }
+        .frame(width: activeSize * 6, height: activeSize * 2.9)
+        .allowsHitTesting(false)
+    }
+
     // MARK: - Helpers
 
     private func wordProgress(word: LyricWord, line: LyricLine) -> Double {
@@ -620,5 +783,232 @@ private struct BlurOpacityModifier: ViewModifier {
             .blur(radius: blur)
             .opacity(opacity)
             .offset(y: y)
+    }
+}
+
+
+private struct PosterSparkle: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        let radius = min(rect.width, rect.height) / 2
+        let inset = radius * 0.24
+        path.move(to: CGPoint(x: c.x, y: c.y - radius))
+        path.addLine(to: CGPoint(x: c.x + inset, y: c.y - inset))
+        path.addLine(to: CGPoint(x: c.x + radius, y: c.y))
+        path.addLine(to: CGPoint(x: c.x + inset, y: c.y + inset))
+        path.addLine(to: CGPoint(x: c.x, y: c.y + radius))
+        path.addLine(to: CGPoint(x: c.x - inset, y: c.y + inset))
+        path.addLine(to: CGPoint(x: c.x - radius, y: c.y))
+        path.addLine(to: CGPoint(x: c.x - inset, y: c.y - inset))
+        path.closeSubpath()
+        return path
+    }
+}
+
+private struct PosterScribble: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let w = rect.width
+        let mid = rect.midY
+        let h = rect.height * 0.5
+        path.move(to: CGPoint(x: 0, y: mid))
+        path.addCurve(
+            to: CGPoint(x: w * 0.34, y: mid),
+            control1: CGPoint(x: w * 0.10, y: mid - h),
+            control2: CGPoint(x: w * 0.22, y: mid + h)
+        )
+        path.addCurve(
+            to: CGPoint(x: w * 0.68, y: mid),
+            control1: CGPoint(x: w * 0.44, y: mid - h),
+            control2: CGPoint(x: w * 0.56, y: mid + h)
+        )
+        path.addCurve(
+            to: CGPoint(x: w, y: mid),
+            control1: CGPoint(x: w * 0.78, y: mid - h),
+            control2: CGPoint(x: w * 0.90, y: mid + h)
+        )
+        return path
+    }
+}
+
+private struct PosterOrbit: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        let rx = rect.width / 2
+        let ry = rect.height / 2
+        path.addArc(
+            center: c,
+            radius: min(rx, ry),
+            startAngle: .degrees(-24),
+            endAngle: .degrees(214),
+            clockwise: false
+        )
+        return path
+    }
+}
+
+/// One word in the Poster stack. Its entrance animation only runs when the
+/// word becomes the active one; afterwards the word holds still.
+private struct PosterWordView: View {
+    let text: String
+    let index: Int
+    let distance: Int
+    let activeSize: CGFloat
+    let maxWidth: CGFloat
+    let settings: AppSettings
+    let style: PresetStyle
+    let theme: ThemeColors
+
+    @State private var reveal: CGFloat = 0
+
+    private var isActive: Bool { distance == 0 }
+    private var isNext: Bool { distance < 0 }
+
+    private var scale: CGFloat {
+        if distance == 0 { return 1 }
+        if distance < 0 { return 0.34 }
+        switch distance {
+        case 1: return 0.66
+        case 2: return 0.48
+        default: return 0.34
+        }
+    }
+
+    var body: some View {
+        let size = activeSize * scale
+        let tracking = Typography.tracking(settings, style: style, size: size)
+        let font = Typography.posterFont(size: size, bold: !isActive)
+        let shown = isActive ? reveal : 1
+        let baseRotation: Double = index.isMultiple(of: 2) ? -3.1 : 1.9
+        let kick: Double = index.isMultiple(of: 2) ? 3.4 : -3.0
+        let rotation = baseRotation + (1 - shown) * kick
+        // Blur is fixed per word: animating a text blur re-rasterizes glyphs
+        // every frame. The trailing copies carry the motion instead.
+        // Previous words stay crisp; only the waiting next word gets a ghost
+        // blur. A fixed blur also avoids per-frame glyph re-rasterization.
+        let blur: CGFloat = isNext ? 4.5 : 0
+        let opacity: Double = isActive
+            ? 0.08 + 0.92 * Double(shown)
+            : (isNext ? 0.22 : max(0.5, 0.98 - Double(max(0, distance - 1)) * 0.16))
+        let yOffset: CGFloat = isActive
+            ? (1 - shown) * 26 - activeSize * 0.02
+            : (isNext ? activeSize * 0.03 : 0)
+        let wordScale = isActive ? 0.82 + 0.18 * shown : 1
+
+        ZStack {
+            if isActive {
+                ForEach(0..<3, id: \.self) { trail in
+                    Text(text)
+                        .font(font)
+                        .tracking(tracking)
+                        .foregroundStyle(theme.highlight.opacity((1 - Double(shown)) * 0.14 * (1 - Double(trail) * 0.2)))
+                        .blur(radius: CGFloat(trail + 1) * 2.4)
+                        .offset(
+                            x: CGFloat(trail.isMultiple(of: 2) ? 1 : -1),
+                            y: CGFloat(trail + 1) * size * 0.07
+                        )
+                        .allowsHitTesting(false)
+                }
+            }
+
+            Group {
+                if isActive {
+                    Text(text)
+                        .foregroundStyle(activeGradient)
+                } else if isNext {
+                    Text(text)
+                        .foregroundStyle(theme.highlight.opacity(0.22))
+                } else {
+                    Text(text)
+                        .foregroundStyle(theme.text.opacity(opacity))
+                }
+            }
+            .font(font)
+            .tracking(tracking)
+            .lineLimit(1)
+            .minimumScaleFactor(0.45)
+            .opacity(opacity)
+            .blur(radius: blur)
+        }
+        .scaleEffect(wordScale)
+        .rotationEffect(.degrees(rotation))
+        .offset(x: isActive ? 0 : (index.isMultiple(of: 2) ? -6 : 8), y: yOffset)
+        .frame(maxWidth: maxWidth)
+        .onAppear {
+            if isActive {
+                reveal = 0
+                withAnimation(.easeOut(duration: 0.32)) { reveal = 1 }
+            } else {
+                reveal = 1
+            }
+        }
+        .onChange(of: distance) { _, newValue in
+            if newValue == 0 {
+                reveal = 0
+                withAnimation(.easeOut(duration: 0.32)) { reveal = 1 }
+            } else {
+                reveal = 1
+            }
+        }
+    }
+
+    private var activeGradient: LinearGradient {
+        LinearGradient(
+            colors: [
+                theme.text,
+                theme.text.opacity(0.96),
+                theme.highlight
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+    }
+}
+
+/// A cached, tiled paper-grain texture used by the Poster preset.
+private struct PosterGrain: View {
+    var opacity: Double
+
+    var body: some View {
+        Image(nsImage: Self.texture)
+            .resizable(resizingMode: .tile)
+            .opacity(opacity)
+            .blendMode(.softLight)
+            .allowsHitTesting(false)
+    }
+
+    private static let texture: NSImage = {
+        let pointSize = CGSize(width: 160, height: 160)
+        let image = NSImage(size: pointSize)
+        image.lockFocus()
+        defer { image.unlockFocus() }
+
+        NSColor.clear.setFill()
+        NSRect(origin: .zero, size: pointSize).fill()
+        var generator = PosterNoise(seed: 0x51A7E)
+        for _ in 0..<3_600 {
+            let x = CGFloat(generator.nextUnit()) * pointSize.width
+            let y = CGFloat(generator.nextUnit()) * pointSize.height
+            let bright = generator.nextUnit() > 0.48
+            let alpha = 0.05 + CGFloat(generator.nextUnit()) * 0.16
+            NSColor(white: bright ? 1 : 0, alpha: alpha).setFill()
+            NSRect(x: x, y: y, width: 1.2, height: 1.2).fill()
+        }
+        return image
+    }()
+}
+
+private struct PosterNoise {
+    private var state: UInt64
+
+    init(seed: UInt64) {
+        state = seed
+    }
+
+    mutating func nextUnit() -> Double {
+        state = state &* 6364136223846793005 &+ 1442695040888963407
+        return Double((state >> 33) & 0xFFFF) / Double(0xFFFF)
     }
 }

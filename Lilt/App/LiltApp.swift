@@ -1,7 +1,9 @@
+import AppKit
 import SwiftUI
 
 @main
 struct LiltApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model = AppModel()
 
     var body: some Scene {
@@ -14,13 +16,20 @@ struct LiltApp: App {
         .defaultSize(width: 1180, height: 760)
         .commands {
             CommandGroup(replacing: .newItem) { }
-            CommandMenu("Overlay") {
-                Button(model.settings.overlayEnabled ? "Hide Overlay" : "Show Overlay") {
+            CommandGroup(replacing: .appTermination) {
+                Button("Quit Lilt") {
+                    TerminationGate.shared.allow()
+                    NSApp.terminate(nil)
+                }
+                .keyboardShortcut("q")
+            }
+            CommandMenu("Lyrics") {
+                Button(model.settings.overlayEnabled ? "Hide Lyrics" : "Show Lyrics") {
                     model.toggleOverlay()
                 }
                 .keyboardShortcut("l", modifiers: [.command, .shift])
 
-                Button(model.settings.clickThrough ? "Enable Overlay Dragging" : "Make Overlay Click-Through") {
+                Button(model.settings.clickThrough ? "Enable Lyric Dragging" : "Make Lyrics Click-Through") {
                     model.toggleClickThrough()
                 }
                 .keyboardShortcut("k", modifiers: [.command, .shift])
@@ -32,7 +41,7 @@ struct LiltApp: App {
                 }
                 .keyboardShortcut("]", modifiers: [.command, .option])
 
-                Button("Reset Overlay Position") {
+                Button("Reset Lyrics Position") {
                     model.settings.resetPosition()
                 }
 

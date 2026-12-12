@@ -6,14 +6,10 @@ final class OverlayPanel: NSPanel {
 }
 
 enum OverlayLevel {
-    static func level(for presentation: PresentationMode) -> NSWindow.Level {
-        switch presentation {
-        case .floating:
-            return NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.floatingWindow)))
-        case .desktop:
-            // Above the desktop/wallpaper, below normal application windows.
-            let desktop = Int(CGWindowLevelForKey(.desktopWindow))
-            return NSWindow.Level(rawValue: desktop + 1)
-        }
-    }
+    /// Lilt always lives on the desktop: above the wallpaper and desktop icons,
+    /// but below normal app windows. There is no floating/overlay mode.
+    static let desktop: NSWindow.Level = {
+        let icons = Int(CGWindowLevelForKey(.desktopIconWindow))
+        return NSWindow.Level(rawValue: icons + 1)
+    }()
 }

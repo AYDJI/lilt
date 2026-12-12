@@ -4,7 +4,7 @@ struct OverlayRootView: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        let _ = model.displayTick
+        let _ = tick
         let position = model.displayPosition
         ZStack {
             Color.clear
@@ -31,6 +31,14 @@ struct OverlayRootView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.clear)
+    }
+
+    /// Poster is a still stack between words, so it listens to the per-word
+    /// clock. Reading both ticks would invalidate this whole tree at 15 fps.
+    private var tick: Int {
+        model.settings.resolvedPreset.style.stackedWords
+            ? model.posterTick
+            : model.displayTick
     }
 
     private var shouldShowTrackInfo: Bool {

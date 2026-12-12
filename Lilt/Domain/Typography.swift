@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 import SwiftUI
 
 struct FontOption: Identifiable, Hashable {
@@ -10,6 +11,9 @@ struct FontOption: Identifiable, Hashable {
 
 enum Typography {
     static let serifFamilyKey = "serif"
+    static let posterBlackName = "PlayfairDisplayItalic-Black"
+    static let posterBoldName = "PlayfairDisplayItalic-Bold"
+    private static var didRegisterFonts = false
     static let sansFamilyKey = "system"
     static let roundedFamilyKey = "rounded"
     static let monoFamilyKey = "mono"
@@ -30,6 +34,27 @@ enum Typography {
 
     static var allFamilies: [FontOption] { builtInFamilies + installedFamilies }
 
+    /// Playfair Display ships with Lilt and gives the Poster preset its fat
+    /// editorial serif. Registering it at launch means no install is needed.
+    static func registerBundledFonts() {
+        guard !didRegisterFonts else { return }
+        didRegisterFonts = true
+        guard let url = Bundle.main.url(forResource: "PlayfairDisplay-Italic", withExtension: "ttf") else {
+            return
+        }
+        CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    }
+
+    /// Heavy display serif used by the Poster preset. Falls back to New York
+    /// Black Italic if the bundled font could not be loaded.
+    static func posterFont(size: CGFloat, bold: Bool = false) -> Font {
+        let name = bold ? posterBoldName : posterBlackName
+        if NSFont(name: name, size: size) != nil {
+            return .custom(name, size: size)
+        }
+        return .system(size: size, weight: bold ? .bold : .black, design: .serif).italic()
+    }
+
     static func displayName(for family: String) -> String {
         allFamilies.first(where: { $0.id == family })?.displayName ?? family
     }
@@ -44,7 +69,10 @@ enum Typography {
         }
     }
 
-    static func lineFont(_ settings: AppSettings, style: PresetStyle, size: CGFloat) -> Font {
+    static func lineFont(_ settings: AppSettings, style: PresetStyle, size: CGFloat, bold: Bool = false) -> Font {
+        if style.stackedWords {
+            return posterFont(size: size, bold: bold)
+        }
         let weight = resolvedWeight(settings.fontWeight)
         let builtIn = builtInFamilies.contains(where: { $0.id == settings.fontFamily })
         let useMono = builtIn && style.prefersMonospaced && settings.fontFamily != monoFamilyKey
@@ -73,7 +101,10 @@ enum Typography {
 
     /// The amount of extra tracking in points for the active lyric.
     static func tracking(_ settings: AppSettings, style: PresetStyle, size: CGFloat) -> CGFloat {
-        size * style.trackingEm + CGFloat(settings.letterSpacing)
+        if style.stackedWords {
+            return size * -0.012 + CGFloat(settings.letterSpacing) * 0.4
+        }
+        return size * style.trackingEm + CGFloat(settings.letterSpacing)
     }
 
     static func lineHeightFactor(_ settings: AppSettings) -> CGFloat {
